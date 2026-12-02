@@ -1,0 +1,20 @@
+# Build and runtime caches
+.gocache/
+.gotmp/
+.pnpm-store/
+web/node_modules/
+web/.vite/
+ansible-manager
+dist/
+data/
+*.log
+
+# Local test artifacts
+screenshots/*.tmp
+.playwright/
+*.ambackup
+config.yaml
+
+# OS noise
+.DS_Store
+Thumbs.db

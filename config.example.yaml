@@ -1,0 +1,62 @@
+# ansible-manager configuration
+#
+# Relative paths are resolved relative to this file.
+# Environment overrides: AM_LISTEN, AM_DATA_DIR, AM_BASE_URL.
+
+listen: "0.0.0.0:8080"
+data_dir: "./data"
+
+# Optional public URL. Used for documentation/display only; the application
+# does not generate absolute links.
+base_url: ""
+
+# debug, info, warn or error
+log_level: "info"
+# text or json
+log_format: "text"
+# Default scheduler timezone. Individual schedules may override this.
+timezone: "UTC"
+
+session:
+  ttl_hours: 24
+  # Enable when the UI/API is served over HTTPS (directly or via a reverse proxy).
+  secure_cookies: false
+
+execution:
+  # Global limit for simultaneously running jobs.
+  max_parallel: 4
+  # Limit for simultaneously running jobs against the same inventory.
+  per_inventory_parallel: 2
+  # Prevent two jobs from touching the same target host at the same time.
+  host_locks: true
+  default_timeout_seconds: 3600
+  # Queue polling interval.
+  poll_interval_millis: 750
+  # Structured event database flush interval (approx.).
+  event_flush_millis: 150
+  # Grace period before a canceled process tree receives SIGKILL.
+  cancel_grace_seconds: 10
+  # A schedule missed by more than this during downtime is reported as missed
+  # and is not replayed. A run inside the grace window is started once.
+  schedule_missed_grace_minutes: 60
+
+retention:
+  # Completed job history, events, raw logs and their files.
+  execution_days: 30
+  audit_days: 180
+
+backup:
+  directory: "./data/backups"
+  retention_days: 14
+  schedule_cron: "0 2 * * *"
+  enabled: false
+  kind: "full"
+
+security:
+  # Only enable behind a trusted reverse proxy. Affects client IP detection.
+  trust_proxy: false
+  # Reserved for deployments with an additional explicit origin allow-list.
+  allowed_origins: []
+  login_max_failures: 5
+  login_window_minutes: 15
+  login_lock_minutes: 15
