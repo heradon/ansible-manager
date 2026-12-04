@@ -1,0 +1,29 @@
+services:
+  ansible-manager:
+    build:
+      context: .
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+        VERSION: 0.1.0
+        COMMIT: docker
+        BUILT: ${BUILT:-unknown}
+    image: ansible-manager:local
+    restart: unless-stopped
+    init: true
+    ports:
+      - "8080:8080"
+    volumes:
+      - ansible-manager-data:/opt/ansible-manager/data
+      # To use a custom configuration, create ./config.yaml and uncomment:
+      # - ./config.yaml:/opt/ansible-manager/config.yaml:ro
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+    stop_grace_period: 90s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  ansible-manager-data:

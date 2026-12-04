@@ -9,7 +9,7 @@ LDFLAGS := -s -w \
 	-X ansible-manager/internal/version.Commit=$(COMMIT) \
 	-X ansible-manager/internal/version.Built=$(BUILT)
 
-.PHONY: all web build build-linux test vet clean
+.PHONY: all web build build-linux test vet docker-build docker-up clean
 
 all: build
 
@@ -29,6 +29,12 @@ test:
 
 vet:
 	$(GO) vet ./...
+
+docker-build:
+	docker build -t ansible-manager:local .
+
+docker-up:
+	docker compose up -d --build
 
 clean:
 	rm -f ansible-manager

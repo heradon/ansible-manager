@@ -40,6 +40,7 @@ The application is functional end to end. The acceptance sequence in section 30 
 | Configurable data directory | ✅ | Relative to config file, overridable via `AM_DATA_DIR` |
 | Portable by copying binary + data | 🟡 | Yes; venvs can embed absolute paths and are rebuilt from stored definitions |
 | systemd service | 🟡 | Provided in `packaging/ansible-manager.service`; not booted in the test VM |
+| Docker image / Compose | 🟡 | Multi-stage Dockerfile, non-root runtime, health check and Compose file provided; not build-tested because Docker is unavailable in the test environment |
 | CLI reset of administrator | ✅ | `--reset-admin`, terminal prompt or `AM_ADMIN_PASSWORD`; tested |
 | CLI backup/restore | ✅ | Encrypted config backup created via CLI; restore tested |
 

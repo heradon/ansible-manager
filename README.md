@@ -61,6 +61,94 @@ make test
 
 The React build is embedded into the Go binary via `//go:embed`; the resulting binary is the entire application.
 
+## Docker
+
+The repository contains a multi-stage `Dockerfile` and a `docker-compose.yml`. The runtime image is Debian-based, contains Git, OpenSSH, sshpass and curl, and runs as an unprivileged user (UID/GID 1000 by default).
+
+### Build and start
+
+```bash
+docker compose up -d --build
+```
+
+Open http://localhost:8080 and complete the setup wizard.
+
+The persistent data is stored in the named volume `ansible-manager-data`. The container health check uses `GET /api/v1/health`.
+
+### Custom configuration
+
+The image starts with `config.example.yaml` as `config.yaml`. For a custom configuration:
+
+```bash
+cp config.example.yaml config.yaml
+# edit listen, timezone, execution limits, backup settings, ...
+```
+
+Uncomment the config bind mount in `docker-compose.yml`:
+
+```yaml
+volumes:
+  - ansible-manager-data:/opt/ansible-manager/data
+  - ./config.yaml:/opt/ansible-manager/config.yaml:ro
+```
+
+Then restart:
+
+```bash
+docker compose up -d
+```
+
+If you change `data_dir` in the custom config, also change the volume target in `docker-compose.yml` to the same path. If you change `listen`, adjust the published port and the health check accordingly.
+
+### Bind-mounted data directory
+
+If you replace the named volume with a host directory, prepare its ownership first:
+
+```bash
+mkdir -p data
+sudo chown -R 1000:1000 data
+```
+
+and change the volume to:
+
+```yaml
+volumes:
+  - ./data:/opt/ansible-manager/data
+```
+
+If you build with different `UID`/`GID` build arguments, use the same IDs for the data directory.
+
+### Logs and updates
+
+```bash
+docker compose logs -f ansible-manager
+docker compose build --pull
+docker compose up -d
+```
+
+### Backup and restore in Docker
+
+Backups can be created from the WebUI. For the CLI, stop the service first so the data lock is free:
+
+```bash
+docker compose stop
+docker compose run --rm -it ansible-manager \
+  --backup /opt/ansible-manager/data/backups/manual.ambackup \
+  --backup-kind full
+docker compose start ansible-manager
+```
+
+Restore:
+
+```bash
+docker compose stop
+docker compose run --rm -it ansible-manager \
+  --restore /opt/ansible-manager/data/backups/manual.ambackup
+docker compose start ansible-manager
+```
+
+The `ansible-manager` image has no Docker socket and does not require privileged mode.
+
 ## Quick start
 
 ```bash
